@@ -63,7 +63,7 @@ img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;displa
 <div id="done" class="card" hidden><h2>הדיווח נשלח, תודה</h2><p id="num"></p><button id="again" type="button">דיווח נוסף</button></div>
 </main>
 <script>
-const CONFIG = { API_URL: 'כאן מדביקים את כתובת ה-Web app' };
+const CONFIG = { API_URL: 'https://script.google.com/macros/s/AKfycbwu10yigdTG-Bvqo2deFEaQMA5kY26UQlq1uv_wV8Sa2rbb-gorumBWGrq1kEOdfYVSCw/exec' };
 const $ = s => document.getElementById(s), URLK = new URLSearchParams(location.search).get('k') || '';
 const store = { get(k) { try { return localStorage.getItem('rep_' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem('rep_' + k, v); } catch (e) {} } };
 const K = URLK || store.get('k');
