@@ -1,0 +1,181 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#175c73">
+<title>דיווח תקלה · ת״ת הדר יוסף</title>
+<meta name="apple-mobile-web-app-title" content="תקלות">
+<meta name="application-name" content="תקלות">
+<link rel="manifest" href="report.webmanifest">
+<link rel="icon" href="report-192.png">
+<link rel="apple-touch-icon" href="report-apple.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="דיווח תקלה · ת״ת הדר יוסף">
+<meta property="og:description" content="מדווחים בדקה, בלי סיסמה">
+<meta property="og:image" content="https://enoiman18-arch.github.io/hadar-yosef/report-share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:17px/1.5 "Segoe UI",system-ui,-apple-system,"Open Sans",Arial,sans-serif;background:#f6f7f9;color:#16202b}
+header{background:#175c73;color:#fff;padding:14px 16px;display:flex;align-items:center}
+header img{width:54px;height:54px;margin-left:12px;flex:none}h1{font-size:22px;line-height:1.2}header small{font-size:13px}
+main{max-width:520px;margin:0 auto;padding:6px 16px 40px}
+label{display:block;font-weight:700;margin:14px 0 4px}
+input,select,textarea{width:100%;font:inherit;padding:11px 12px;border:1.5px solid #c8d0da;border-radius:10px;background:#fff;color:inherit}
+input[type=checkbox]{width:22px;height:22px;flex:none}.lab{font-weight:700;margin:14px 0 4px}.ups{display:flex;flex-wrap:wrap;margin:0 -5px}.ups button{flex:1 1 130px;width:auto;margin:5px;border:1.5px solid #175c73;background:#fff;color:#175c73;padding:12px 8px}
+.check{display:flex;align-items:center}.check input{margin-left:10px}
+input:focus,select:focus,textarea:focus,button:focus,a:focus{outline:4px solid #d9b04a;outline-offset:2px}
+button,.btn{display:block;width:100%;font:inherit;font-weight:700;padding:14px;border:0;border-radius:12px;background:#175c73;color:#fff;margin-top:18px;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}
+.danger{display:none;background:#fdecea;border:1.5px solid #c0392b;border-radius:10px;padding:12px;margin-top:10px}
+.danger .btn{background:#c0392b;margin-top:8px}
+#err{color:#b02a1c;font-weight:700;margin-top:12px}
+.card{background:#fff;border-radius:14px;padding:22px;margin-top:20px;text-align:center}
+img.prev{max-width:100%;max-height:220px;margin-top:8px;border-radius:8px;display:block}
+.pick{display:flex;flex-wrap:wrap;margin:0 -3px}.pick button{flex:1 0 30%;width:auto;margin:3px;padding:8px 2px;background:#fff;color:#16202b;border:1.5px solid #c8d0da;font-size:15px;line-height:1.25}.pick button[aria-pressed=true]{background:#d7e9ee;border-color:#175c73;color:#175c73}.pick i{display:block;font-style:normal;font-size:22px}.pick small{display:block;font-weight:400;font-size:12px}
+[hidden]{display:none!important}
+#types button{min-height:74px;font-size:13px;padding:4px 2px}#types i{font-style:normal;font-size:17px;width:30px;height:30px;border-radius:50%;background:#e5eff2;display:grid;place-items:center;margin:0 auto}#subs button{min-height:40px}
+#types,#subs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;margin:0}#types[hidden],#subs[hidden]{display:none}#types button,#subs button{margin:0;min-width:0;font-size:13px;padding-inline:2px}#types button.other,#subs button.other{grid-column:1/-1;order:1}#types button.other{display:flex;justify-content:center;align-items:center;gap:8px;min-height:40px}#types button.other i{margin:0}
+</style>
+</head>
+<body>
+<header><img src="report-192.png" alt=""><div><h1>דיווח תקלה</h1><small>ת״ת הדר יוסף</small></div></header>
+<main>
+<noscript><p class="card">הדף צריך JavaScript. פנו למשרד.</p></noscript>
+<p id="wait" class="card">טוען…</p>
+<form id="f" hidden novalidate>
+<p class="lab">במה מדובר?</p><div class="pick" id="asks"><button type="button" data-k=""><i>🔧</i>תקלה<small>משהו שבור</small></button><button type="button" data-k="req"><i>➕</i>בקשה<small>לציוד או שינוי</small></button><button type="button" data-k="idea"><i>💡</i>הצעת ייעול<small>איך לשפר</small></button></div>
+<label for="name">שם</label><input id="name" autocomplete="name" maxlength="40">
+<label for="phone">טלפון</label><input id="phone" type="tel" inputmode="tel" autocomplete="tel" maxlength="20" dir="ltr">
+<label for="role">התפקיד שלך בבית הספר</label><select id="role"></select>
+<label for="area">מיקום</label><select id="area"></select><select id="locId" aria-label="מקום" style="margin-top:8px" hidden></select><input id="locNote" maxlength="60" placeholder="איפה זה? למשל: השביל מאחורי הספריה" aria-label="איפה זה?" style="margin-top:8px" hidden>
+<p class="lab" id="typeLab">מה הבעיה?</p><div class="pick" id="types" data-tiles></div><p class="lab" id="subLab" hidden>פירוט (לא חובה)</p><div id="subs" class="pick subg" hidden></div><input id="other" maxlength="40" placeholder="לכתוב פירוט" aria-label="פירוט" hidden><select id="typeId" hidden></select>
+<label for="desc" id="descLab">מה קרה?</label><textarea id="desc" rows="3" maxlength="1500"></textarea>
+<p class="lab">תמונה (לא חובה). נא לצלם בלי ילדים.</p><div class="ups"><button type="button" id="camb">צילום תמונה</button><button type="button" id="galb">מהגלריה</button></div><input id="cam" type="file" accept="image/*" capture="environment" hidden><input id="gal" type="file" accept="image/*" hidden><img id="prev" class="prev" alt="" hidden>
+<label class="check" id="dline"><input id="danger" type="checkbox"> יש סכנה</label>
+<div class="danger" id="dbox">אם יש סכנה, הרחיקו את הילדים והתקשרו מיד, וגם שלחו את הדיווח.<a class="btn" id="tel" hidden></a></div>
+<p id="err" role="alert"></p>
+<button id="send">שליחת הדיווח</button>
+</form>
+<div id="done" class="card" hidden><h2>הדיווח נשלח, תודה</h2><p id="num"></p><button id="again" type="button">דיווח נוסף</button></div>
+</main>
+<script>
+const CONFIG = { API_URL: 'כאן מדביקים את כתובת ה-Web app' };
+const $ = s => document.getElementById(s), URLK = new URLSearchParams(location.search).get('k') || '';
+const store = { get(k) { try { return localStorage.getItem('rep_' + k) || ''; } catch (e) { return ''; } }, set(k, v) { try { localStorage.setItem('rep_' + k, v); } catch (e) {} } };
+const K = URLK || store.get('k');
+let photo = '', reqId = '', ask = '';
+var TYPE_IC = [[/חשמל|תאור/, '⚡'], [/מיזוג|מזגן|חימום/, '❄️'], [/אינסטל|מים|ביוב/, '🚰'], [/דלת|חלון|מנעול|וילון/, '🚪'], [/צבע|(^| )טיח|קיר/, '🎨'], [/ניקי|ניקוי/, '🧹'], [/ריהוט|כיסא|שולחן|ארון/, '🪑'], [/מחשב|מחשוב|תקשורת|טלפון|הגבר/, '💻'], [/בטיחות|גז|אש/, '⛑️'], [/חצר|גינ/, '🌳'], [/בניין|מבנה|בינוי|נגר|מסגר/, '🔨']];
+function typeIc(n) { for (var i = 0; i < TYPE_IC.length; i++) if (TYPE_IC[i][0].test(n)) return TYPE_IC[i][1]; return '📦'; }
+function press(box, k) { Array.prototype.forEach.call($(box).children, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-k') === k)); }); }
+function setAsk(k) {
+  ask = k; press('asks', k);
+  $('typeLab').textContent = k === 'req' ? 'מה צריך?' : k === 'idea' ? 'באיזה תחום ההצעה?' : 'מה הבעיה?';
+  $('descLab').textContent = k === 'req' ? 'מה מבקשים?' : k === 'idea' ? 'מה ההצעה?' : 'מה קרה?';
+  $('dline').hidden = !!k; if (k) { $('danger').checked = false; $('dbox').style.display = 'none'; }
+}
+var SUBS = [[/חשמל|תאור/, '💡 מנורה,🔌 שקע,🎚️ מפסק,⚡ לוח חשמל,🌀 מאוורר'], [/מיזוג|מזגן|חימום/, '🔥 לא מחמם,🧊 לא מקרר,💧 מטפטף,📟 שלט,🧽 מסנן'], [/אינסטל|מים|ביוב/, '🚰 ברז,🚽 אסלה,🚿 כיור,🪠 סתימה,💧 נזילה'], [/ריהוט/, '🪑 כיסא,🟫 שולחן,🗄️ ארון,📚 מדף,📋 לוח קיר,🗃️ מגירה,🪟 וילון'], [/דלת|מנעול/, '🚪 דלת,✋ ידית,🔒 מנעול,🔑 מפתח,🪟 חלון'], [/מחשב|מחשוב|תקשורת/, '💻 מחשב,🖨️ מדפסת,🌐 אינטרנט,📽️ מקרן,☎️ טלפון,🔊 הגברה'], [/ניקי|ניקוי/, '🚻 שירותים,🏫 כיתה,🌳 חצר,🗑️ אשפה,🧴 חסר ציוד ניקוי'], [/בטיחות/, '🔨 זכוכית שבורה,🚧 מעקה,⚡ חוט חשוף,🌳 מפגע בחצר,🧯 מטף']];
+var item = '', names = {}, learned = {};
+function setType(k) {
+  $('typeId').value = k; press('types', k); item = ''; $('other').value = ''; $('other').hidden = true;
+  var box = $('subs'), m = null; box.textContent = '';
+  for (var i = 0; i < SUBS.length; i++) if (k && SUBS[i][0].test(names[k] || '')) { m = SUBS[i]; break; }
+  var list = m ? m[1].split(',').map(function (x) { return x.slice(x.indexOf(' ') + 1); }) : [];
+  (learned[k] || []).forEach(function (x) { if (list.indexOf(x) < 0) list.push(x); });
+  box.hidden = !k; $('subLab').hidden = !k; if (!k) return;
+  list.forEach(function (n) {
+    var b = document.createElement('button'); b.type = 'button'; b.setAttribute('data-k', n); b.setAttribute('aria-pressed', 'false');
+    b.appendChild(document.createTextNode(n));
+    b.onclick = function () { item = item === n ? '' : n; $('other').value = ''; $('other').hidden = true; press('subs', item); }; box.appendChild(b);
+  });
+  var o = document.createElement('button'); o.type = 'button'; o.setAttribute('data-k', '*'); o.setAttribute('aria-pressed', 'false'); o.textContent = 'אחר'; o.className = 'other';
+  o.onclick = function () { var on = $('other').hidden; $('other').hidden = !on; $('other').value = ''; item = ''; press('subs', on ? '*' : ''); if (on) $('other').focus(); }; box.appendChild(o);
+  $('other').oninput = function () { item = this.value.trim(); };
+}
+function typeButtons(list) {
+  var box = $('types'); box.textContent = '';
+  list.forEach(function (t) {
+    names[t.id] = t.name;
+    var b = document.createElement('button'), i = document.createElement('i'); b.type = 'button'; b.setAttribute('data-k', t.id);
+    i.textContent = typeIc(t.name); b.appendChild(i); b.appendChild(document.createTextNode(t.name)); b.onclick = function () { setType(t.id); }; if (t.name === 'אחר') b.className = 'other'; box.appendChild(b);
+  });
+  press('types', '');
+}
+Array.prototype.forEach.call($('asks').children, function (b) { b.onclick = function () { setAsk(b.getAttribute('data-k')); }; });
+setAsk('');
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
+async function call(a, p) {
+  let r;
+  try { r = await (await fetch(CONFIG.API_URL, { method: 'POST', body: JSON.stringify({ a, p: Object.assign({ k: K }, p) }) })).json(); } catch (e) { throw new Error('אין חיבור. בדקו את האינטרנט ונסו שוב. בטלפון עם סינון: בקשו לאשר את script.google.com ואת script.googleusercontent.com'); }
+  if (!r.ok) throw new Error(r.error);
+  return r.data;
+}
+function fill(id, list, first) { const el = $(id); el.textContent = ''; [{ name: first, id: '' }].concat(list).forEach(x => el.appendChild(new Option(x.name, x.id))); }
+let places = [];
+function setArea() {
+  const a = $('area').value, L = places.filter(x => x.area === a), one = L.length === 1;
+  fill('locId', a ? L.map(x => ({ id: x.id, name: x.room || x.area })) : [], 'בחרו מקום');
+  if (a && one) $('locId').value = L[0].id;
+  $('locId').hidden = !a || one; $('locNote').hidden = a !== 'אחר'; if (a !== 'אחר') $('locNote').value = '';
+}
+$('area').onchange = setArea;
+async function start() {
+  if (!K) { $('wait').textContent = 'פתחו את הקישור לדיווח שקיבלתם בהודעה.'; return; }
+  try {
+    const d = await call('pubInfo');
+    store.set('k', K);
+    fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); places = d.locs; fill('area', d.locs.map(x => x.area).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ id: x, name: x === 'אחר' ? 'אחר: לא מצאתי את המבנה ברשימה' : x })), 'בחרו אזור'); setArea(); fill('typeId', d.types, 'בחרו סוג'); learned = d.subs || {}; typeButtons(d.types);
+    ['name', 'phone', 'role'].forEach(k => { $(k).value = store.get(k); });
+    if (d.care.phone) { $('tel').href = 'tel:' + d.care.phone.replace(/[^\d+]/g, ''); $('tel').textContent = 'התקשרות אל ' + d.care.name; $('tel').hidden = false; }
+    $('wait').hidden = true; $('f').hidden = false; reqId = newId();
+  } catch (e) { $('wait').textContent = e.message; }
+}
+$('danger').onchange = () => { $('dbox').style.display = $('danger').checked ? 'block' : 'none'; };
+$('cam').onchange = $('gal').onchange = e => {
+  const file = e.target.files[0]; photo = ''; $('prev').hidden = true; if (!file) return;
+  const u = URL.createObjectURL(file), im = new Image();
+  const show = d => { photo = d; $('prev').src = d; $('prev').hidden = false; };
+  const raw = () => {
+    if (file.size > 1500000 || !/^image\/(jpe?g|png)$/.test(file.type)) { $('err').textContent = 'לא הצלחנו להקטין את התמונה. אפשר לשלוח בלי תמונה.'; return; }
+    const f = new FileReader(); f.onload = () => show(f.result); f.readAsDataURL(file);
+  };
+  im.onload = () => {
+    try { const k = Math.min(1, 1280 / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); const d = c.toDataURL('image/jpeg', .72); if (d.length < 100) throw 0; show(d); } catch (x) { raw(); }
+    URL.revokeObjectURL(u);
+  };
+  im.onerror = raw;
+  im.src = u;
+};
+$('f').onsubmit = async e => {
+  e.preventDefault();
+  const v = id => $(id).value.trim(), miss = [['name', 'שם'], ['phone', 'טלפון'], ['role', 'תפקיד'], [$('area').value ? 'locId' : 'area', 'מקום'], ['typeId', 'בחירת סוג'], ['desc', 'תיאור']].concat($('area').value === 'אחר' ? [['locNote', 'איפה זה']] : []).filter(x => !v(x[0]) && !(x[0] === 'desc' && item));
+  if (miss.length) { $('err').textContent = 'חסר: ' + miss.map(x => x[1]).join(', '); (miss[0][0] === 'typeId' ? $('types').firstChild : $(miss[0][0])).focus(); return; }
+  $('err').textContent = ''; $('send').disabled = true; $('send').textContent = 'שולח…';
+  try {
+    const d = await call('pubReport', { reqId, name: v('name'), phone: v('phone'), role: v('role'), locId: v('locId'), locNote: v('locNote'), typeId: v('typeId'), item: item, desc: item ? item + (v('desc') ? ': ' + v('desc') : '') : v('desc'), ask, photo, danger: $('danger').checked });
+    ['name', 'phone', 'role'].forEach(k => store.set(k, v(k)));
+    $('num').textContent = 'מספר הקריאה: ' + d.id; $('f').hidden = true; $('done').hidden = false; scrollTo(0, 0);
+  } catch (x) { $('err').textContent = x.message; }
+  $('send').disabled = false; $('send').textContent = 'שליחת הדיווח';
+};
+$('again').onclick = () => { ['area', 'locNote', 'typeId', 'desc', 'cam', 'gal'].forEach(k => { $(k).value = ''; }); setArea(); $('danger').checked = false; $('danger').onchange(); photo = ''; $('prev').hidden = true; setType(''); setAsk(''); reqId = newId(); $('done').hidden = true; $('f').hidden = false; };
+$('camb').onclick = () => $('cam').click();
+$('galb').onclick = () => $('gal').click();
+document.addEventListener('keydown', e => {
+  const t = e.target;
+  if (e.key === 'Enter' && t.id === 'danger') { e.preventDefault(); t.click(); return; }
+  if (e.key === 'Enter' && t.tagName === 'INPUT') { e.preventDefault(); return; }
+  const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+  if (!step) return;
+  if (t.tagName === 'TEXTAREA' && (step > 0 ? t.selectionEnd < t.value.length : t.selectionStart > 0)) return;
+  const all = Array.prototype.filter.call(document.querySelectorAll('input,select,textarea,button,a[href]'), x => x.offsetParent && !x.disabled);
+  const next = all[all.indexOf(t) < 0 ? 0 : all.indexOf(t) + step];
+  if (next) { e.preventDefault(); next.focus(); next.scrollIntoView({ block: 'center' }); }
+});
+start();
+</script>
+</body>
+</html>
