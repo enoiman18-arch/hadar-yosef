@@ -1470,10 +1470,11 @@ function cardBody(t) {
   const B = [['done', '✅', 'בוצע'], ['work', '🛠️', 'בטיפול'], ['wait', '⏳', 'מחכה'], ['cant', '⛔', 'אי אפשר לטפל']];
   const extra = st === 'wait' && t.status !== 'wait' ? `<div class="g2"><select data-card="reason" ${id} aria-label="למה מחכים">${[['part', 'מחכה לחלק'], ['pro', 'מחכה לבעל מקצוע'], ['other', 'אחר']].map(x => opt(x[0], x[1], d.reason || 'part')).join('')}</select><label class="inl">צפוי <input type="date" min="${today()}" data-card="date" ${id} value="${esc(d.date || '')}"></label></div>`
     : st === 'cant' && S.money ? `<input type="number" inputmode="decimal" min="0" placeholder="כמה זה יעלה בערך? (לא חובה)" data-card="cost" ${id} value="${esc(d.cost || '')}">` : '';
-  const ph = st === 'done' ? 'מה עשית?' : st === 'wait' ? 'למה מחכים?' : st === 'cant' ? 'למה אי אפשר?' : 'מה אתה עושה עכשיו?';
+  const ph = st === 'done' ? 'מה עשית? (לא חובה)' : st === 'wait' ? 'למה מחכים?' : st === 'cant' ? 'למה אי אפשר?' : 'מה אתה עושה עכשיו?';
   const act = !o ? '' : full ? `<button type="button" class="btn full" data-do="open" ${id}>פתיחת רשימת הבדיקה</button>`
     : `<div class="sts">${B.map(b => `<button type="button" class="st st-${b[0]}" data-do="pick" data-k="${b[0]}" ${id} aria-pressed="${st === b[0]}"><i aria-hidden="true">${b[1]}</i>${b[2]}</button>`).join('')}</div>${extra}
-      <div class="say"><input type="text" data-card="txt" ${id} value="${esc(d.txt || '')}" placeholder="${ph}" aria-label="${ph}" maxlength="500"><label class="cam${d.photo ? ' on' : ''}" aria-label="צירוף תמונה">📷<input type="file" accept="image/*" data-ch="cardPhoto" ${id}></label><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>`;
+      <div class="say"><input type="text" data-card="txt" ${id} value="${esc(d.txt || '')}" placeholder="${ph}" aria-label="${ph}" maxlength="500"><button type="button" class="btn" data-do="saveCard" ${id}>שמירה</button></div>
+      <div class="row"><span class="btn alt up">📷 צילום תמונה<input type="file" accept="image/*" capture="environment" data-ch="cardPhoto" ${id} aria-label="צילום תמונה במצלמה"></span><span class="btn alt up">מהגלריה<input type="file" accept="image/*" data-ch="cardPhoto" ${id} aria-label="בחירת תמונה מהגלריה"></span>${d.photo ? '<span class="mut">✓ תמונה צורפה</span>' : ''}</div>`;
   const boss = S.me.mgr && isOpen(t) && hasWait(t) ? `<div class="decide"><b>מחכה להחלטה שלך${S.money && t.est ? ' · הערכת עלות ' + nis(t.est) : ''}</b><div class="row"><button type="button" class="btn sm" data-do="mvCard" data-to="work" ${id}>לאשר</button><button type="button" class="btn sm alt" data-do="later" ${id}>לא עכשיו</button><button type="button" class="btn sm alt" data-do="askBoss" ${id}>לשאול</button></div></div>` : '';
   const proForm = V.proFor === t.id ? `<form class="stack proform" data-form="fPro" id="fPro">${inp('trade', 'איזה בעל מקצוע?', '', 'required list="prolist" placeholder="חשמלאי, אינסטלטור, מסגר"')}<datalist id="prolist">${(S.pros || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>${inp('when', 'מתי מגיע? (ריק אם עוד לא הוזמן)', '', 'type="date"')}<button class="btn sm">שמירה</button></form>` : '';
   return `<div class="fcb">${t.desc && t.desc !== head1(t) ? `<p class="pre">${esc(t.desc)}</p>` : ''}<p class="mut">${esc([t.kind === 'fault' ? t.title : '', t.urgId ? urgN(t.urgId) : '', t.reporterName && 'דיווח: ' + repName(t), t.who && 'מטפל: ' + t.who, o && t.due ? 'עד ' + dTime(t.due) : ''].filter(Boolean).join(' · '))}</p>
@@ -1496,14 +1497,14 @@ Object.assign(DO, {
     const id = +b.dataset.id, t = S.tasks.find(x => x.id === id), d = V.card[id] || {}, st = d.st || '', txt = (d.txt || '').trim();
     const change = st && st !== t.status;
     if ((st === 'wait' || st === 'cant') && change && !txt) return toast('צריך לכתוב למה.', true);
-    if (st === 'done' && !txt) return toast('צריך לכתוב מה נעשה.', true);
     if (!change && !txt && !d.photo) return toast('צריך לבחור מצב או לכתוב מה נעשה.', true);
     if (st === 'done') await call('move', { id, to: 'done', note: txt, photo: d.photo });
-    else if (st === 'work' && change) { await call('move', { id, to: 'work', note: txt }); if (d.photo) await call('note', { id, photo: d.photo }); }
+    else if (st === 'work' && change) await call('move', { id, to: 'work', note: txt });
     else if (st === 'wait' && change) await call('move', { id, to: 'wait', reason: d.reason || 'part', note: txt + (d.date ? ' · צפוי ' + dShort(d.date) : '') });
     else if (st === 'cant') await call('move', { id, to: 'wait', reason: 'approval', note: 'אי אפשר לטפל: ' + txt });
     if (st === 'cant' && d.cost) await call('estimate', { id, sum: d.cost });
-    else await call('note', { id, note: txt, photo: d.photo });
+    const moved = st === 'done' || st === 'cant' || change; // המלל כבר נשמר במעבר המצב
+    if (!moved || (st !== 'done' && d.photo)) await call('note', { id, note: moved ? '' : txt, photo: d.photo });
     delete V.card[id]; if (st === 'done') V.exp = null; render(); toast('נשמר.');
   }),
   mvCard: b => act(b, async () => { await call('move', { id: +b.dataset.id, to: b.dataset.to }); render(); toast('אושר. חזר לטיפול.'); }),
@@ -1512,7 +1513,7 @@ Object.assign(DO, {
   pro(b) { const id = +b.dataset.id; V.proFor = V.proFor === id ? null : id; render(); },
 });
 document.addEventListener('input', e => { const k = e.target.dataset.card; if (k) { const id = +e.target.dataset.id; (V.card[id] || (V.card[id] = {}))[k] = e.target.value; } });
-CH.cardPhoto = async e => { if (!e.files[0]) return; try { const id = +e.dataset.id; (V.card[id] || (V.card[id] = {})).photo = await shrink(e.files[0]); e.parentNode.classList.add('on'); toast('התמונה צורפה. ללחוץ שמירה.'); } catch (x) { toast(x.message, true); } };
+CH.cardPhoto = async e => { if (!e.files[0]) return; try { const id = +e.dataset.id; (V.card[id] || (V.card[id] = {})).photo = await shrink(e.files[0]); render(); toast('התמונה צורפה. ללחוץ שמירה.'); } catch (x) { toast(x.message, true); } };
 FORM.fPro = async v => { const id = V.proFor; await call('need', { id, x: { k: 'pro', t: v.trade, z: v.when ? 'יגיע ' + dShort(v.when) : 'עוד לא נקבע מועד' } }); V.proFor = null; render(); toast('נרשם.'); };
 
 /* ===================== רישום קנייה מתוך תקלה ===================== */
