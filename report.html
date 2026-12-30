@@ -118,16 +118,18 @@ let places = [];
 function setArea() {
   const a = $('area').value, L = places.filter(x => x.area === a), one = L.length === 1;
   fill('locId', a ? L.map(x => ({ id: x.id, name: x.room || x.area })) : [], 'בחרו מקום');
+  if (!a) places.map(x => x.area).filter((x, i, s) => s.indexOf(x) === i).forEach(z => { const g = document.createElement('optgroup'); g.label = z; places.filter(x => x.area === z).forEach(x => g.appendChild(new Option(x.room || 'לא מצאתי ברשימה', x.id))); $('locId').appendChild(g); });
   if (a && one) $('locId').value = L[0].id;
-  $('locId').hidden = !a || one; $('locNote').hidden = a !== 'אחר'; if (a !== 'אחר') $('locNote').value = '';
+  $('locId').hidden = !!a && one; $('locNote').hidden = a !== 'אחר'; if (a !== 'אחר') $('locNote').value = '';
 }
 $('area').onchange = setArea;
+$('locId').onchange = () => { const id = $('locId').value, x = places.find(y => y.id === id); if (x && !$('area').value) { $('area').value = x.area; setArea(); $('locId').value = id; } };
 async function start() {
   if (!K) { $('wait').textContent = 'פתחו את הקישור לדיווח שקיבלתם בהודעה.'; return; }
   try {
     const d = await call('pubInfo');
     store.set('k', K);
-    fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); places = d.locs; fill('area', d.locs.map(x => x.area).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ id: x, name: x === 'אחר' ? 'אחר: לא מצאתי את המבנה ברשימה' : x })), 'בחרו אזור'); setArea(); fill('typeId', d.types, 'בחרו סוג'); learned = d.subs || {}; typeButtons(d.types);
+    fill('role', d.roles.map(r => ({ id: r, name: r })), 'בחרו תפקיד'); places = d.locs; fill('area', d.locs.map(x => x.area).filter((x, i, a) => a.indexOf(x) === i).map(x => ({ id: x, name: x === 'אחר' ? 'אחר: לא מצאתי את המבנה ברשימה' : x })), 'כל האזורים'); setArea(); fill('typeId', d.types, 'בחרו סוג'); learned = d.subs || {}; typeButtons(d.types);
     ['name', 'phone', 'role'].forEach(k => { $(k).value = store.get(k); });
     if (d.care.phone) { $('tel').href = 'tel:' + d.care.phone.replace(/[^\d+]/g, ''); $('tel').textContent = 'התקשרות אל ' + d.care.name; $('tel').hidden = false; }
     $('wait').hidden = true; $('f').hidden = false; reqId = newId();
@@ -151,7 +153,7 @@ $('cam').onchange = $('gal').onchange = e => {
 };
 $('f').onsubmit = async e => {
   e.preventDefault();
-  const v = id => $(id).value.trim(), miss = [['name', 'שם'], ['phone', 'טלפון'], ['role', 'תפקיד'], [$('area').value ? 'locId' : 'area', 'מקום'], ['typeId', 'בחירת סוג'], ['desc', 'תיאור']].concat($('area').value === 'אחר' ? [['locNote', 'איפה זה']] : []).filter(x => !v(x[0]) && !(x[0] === 'desc' && item));
+  const v = id => $(id).value.trim(), miss = [['name', 'שם'], ['phone', 'טלפון'], ['role', 'תפקיד'], ['locId', 'מקום'], ['typeId', 'בחירת סוג'], ['desc', 'תיאור']].concat($('area').value === 'אחר' ? [['locNote', 'איפה זה']] : []).filter(x => !v(x[0]) && !(x[0] === 'desc' && item));
   if (miss.length) { $('err').textContent = 'חסר: ' + miss.map(x => x[1]).join(', '); (miss[0][0] === 'typeId' ? $('types').firstChild : $(miss[0][0])).focus(); return; }
   $('err').textContent = ''; $('send').disabled = true; $('send').textContent = 'שולח…';
   try {
